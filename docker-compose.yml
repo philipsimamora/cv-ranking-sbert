@@ -1,0 +1,113 @@
+services:
+  cv-proxy:
+    image: caddy:2
+    container_name: cv-proxy
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      cv-ui:
+        condition: service_started
+      cv-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cv-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: cv-api
+    cpus: 2.0
+    mem_limit: 4g
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=cv-postgres
+      - DB_PORT=5432
+      - DB_SSLMODE=require
+    ports:
+      - "127.0.0.1:8080:8080"   # Local load testing (Grafana k6) & drift sim
+    volumes:
+      - ./models:/app/models
+      - ./monitoring/reports:/app/monitoring/reports
+    depends_on:
+      cv-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  cv-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    container_name: cv-ui
+    env_file:
+      - .env
+    environment:
+      - API_URL=http://cv-api:8080
+    depends_on:
+      cv-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cv-postgres:
+    image: postgres:16
+    container_name: cv-postgres
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/docker-entrypoint-ssl.sh:/usr/local/bin/docker-entrypoint-ssl.sh:ro
+      - ./deploy/postgres/init.sh:/docker-entrypoint-initdb.d/01_init.sh:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/docker-entrypoint-ssl.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  cv-prometheus:
+    image: prom/prometheus:latest
+    container_name: cv-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-remote-write-receiver"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - cv-api
+    restart: unless-stopped
+
+  cv-grafana:
+    image: grafana/grafana:latest
+    container_name: cv-grafana
+    env_file:
+      - .env
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - cv-prometheus
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}
+  grafana_data: {}

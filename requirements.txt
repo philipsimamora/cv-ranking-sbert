@@ -1,0 +1,19 @@
+# Full local development, training (S1-S7), evaluation, drift simulation & CI dependencies
+-r requirements-api.txt
+
+# Offline Training, Benchmarking & Drift Reports
+pandas==2.2.3
+xgboost==2.1.4
+matplotlib==3.10.1
+mlflow==2.22.0
+evidently==0.6.7
+
+# UI & HTTP clients (local dev + drift_sim + tests)
+streamlit==1.45.0
+plotly==5.24.1
+requests==2.32.3
+httpx==0.28.1
+
+# Testing & Quality
+pytest==8.3.5
+ruff==0.11.8

@@ -1,0 +1,29 @@
+# Lean runtime-only dependencies for cv-api (no streamlit, mlflow, evidently, xgboost, seaborn, pytest)
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+pydantic==2.11.4
+python-dotenv==1.1.0
+
+# Database & Security
+sqlalchemy==2.0.40
+psycopg2-binary==2.9.10
+bcrypt==4.3.0
+PyJWT==2.10.1
+
+# Data Extraction (PyMuPDF primary + pdfplumber fallback) & PII Anonymization
+PyMuPDF==1.25.5
+pdfplumber==0.11.6
+python-docx==1.1.2
+spacy==3.8.5
+
+# Inference, SBERT & Validator Explainability (torch CPU installed separately)
+numpy==1.26.4
+scipy==1.15.2
+scikit-learn==1.6.1
+joblib==1.4.2
+sentence-transformers==4.1.0
+shap==0.47.2
+
+# Monitoring
+prometheus-client==0.21.1

@@ -1,0 +1,19 @@
+localhost {
+    tls internal
+
+    # Block external access to internal Prometheus /metrics endpoint (SDD Section 2.1)
+    handle /metrics {
+        respond "Forbidden" 403
+    }
+    handle /api/metrics {
+        respond "Forbidden" 403
+    }
+
+    handle_path /api/* {
+        reverse_proxy cv-api:8080
+    }
+
+    handle {
+        reverse_proxy cv-ui:8501
+    }
+}

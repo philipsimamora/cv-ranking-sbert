@@ -1,0 +1,67 @@
+[
+  {
+    "title": "Web Developer",
+    "category": "INFORMATION-TECHNOLOGY",
+    "description": "We need a web developer to build and maintain web applications, APIs and databases.",
+    "mandatory_skills": [
+      "javascript",
+      "html",
+      "sql",
+      "python",
+      "api",
+      "network"
+    ]
+  },
+  {
+    "title": "HR Officer",
+    "category": "HR",
+    "description": "HR officer to manage recruitment, onboarding, payroll and employee relations.",
+    "mandatory_skills": [
+      "recruitment",
+      "payroll",
+      "onboarding",
+      "employee relations",
+      "training",
+      "benefits"
+    ]
+  },
+  {
+    "title": "Accountant",
+    "category": "ACCOUNTANT",
+    "description": "Accountant to prepare financial statements, reconciliations, tax and audit support.",
+    "mandatory_skills": [
+      "financial statements",
+      "reconciliation",
+      "tax",
+      "audit",
+      "accounts payable",
+      "excel"
+    ]
+  },
+  {
+    "title": "Sales Executive",
+    "category": "SALES",
+    "description": "Sales executive to acquire new customers, manage accounts and achieve sales targets.",
+    "mandatory_skills": [
+      "sales",
+      "customer",
+      "negotiation",
+      "crm",
+      "target",
+      "account management"
+    ]
+  },
+  {
+    "title": "Chef",
+    "category": "CHEF",
+    "description": "Chef to prepare dishes, manage kitchen operations, food safety and inventory.",
+    "mandatory_skills": [
+      "cooking",
+      "menu",
+      "kitchen",
+      "food safety",
+      "inventory",
+      "catering"
+    ]
+  }
+]

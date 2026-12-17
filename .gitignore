@@ -1,0 +1,75 @@
+# ==============================================================================
+# 1. Environment, Secrets & Certificates (WAJIB DI-IGNORE)
+# ==============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# ==============================================================================
+# 2. Python, Virtual Environment & Build Caches
+# ==============================================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================================================================
+# 3. Raw & Processed Datasets (Ukuran Besar / Data Kaggle)
+#    Catatan: data/jobs_synthetic.json tetap ikut di-push
+# ==============================================================================
+dataset/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.npz
+*.parquet
+
+# ==============================================================================
+# 4. MLflow Tracking, Trained Model Binaries & Local Databases
+#    Catatan: models/*.json dan models/*.png (ringkasan evaluasi) tetap di-push
+# ==============================================================================
+mlruns/
+mlartifacts/
+models/*.joblib
+models/*.pkl
+*.sqlite
+*.sqlite3
+*.db
+
+# ==============================================================================
+# 5. Generated Load Test, Drift Reports & Logs
+# ==============================================================================
+tests/results/*.json
+tests/results/*.csv
+monitoring/reports/*.html
+monitoring/reports/*.json
+*.log
+
+# ==============================================================================
+# 6. Draft Manuscripts, IDE, Tooling Runtime & OS Files
+# ==============================================================================
+*.docx
+~$*.docx
+~$*.xlsx
+~$*.pptx
+.github/modernize/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

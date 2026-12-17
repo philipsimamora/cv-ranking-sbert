@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="Claude" version="24.0.0">
+  <diagram id="arsitektur-ai-cv" name="Arsitektur Lima Lapisan">
+    <mxGraphModel dx="1100" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== JUDUL ===== -->
+        <mxCell id="title" value="Arsitektur Solusi AI Lima Lapisan untuk Klasifikasi dan Pemeringkatan CV" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="960" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ===== KOTAK LAPISAN (latar) ===== -->
+        <mxCell id="L1" value="1. Data Layer" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#EFF6FF;strokeColor=#93C5FD;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="320" y="150" width="300" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="L2" value="2. Modeling Layer" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#F0FDF4;strokeColor=#86EFAC;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="320" y="520" width="300" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="L3" value="3. Serving &amp;amp; Integration Layer" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#FFFBEB;strokeColor=#FCD34D;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="320" y="890" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="L4" value="4. MLOps &amp;amp; Monitoring Layer" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#F5F3FF;strokeColor=#C4B5FD;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="240" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="L5" value="5. Governance, Security &amp;amp; Ethics Layer" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#FFF1F2;strokeColor=#FDA4AF;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="680" y="350" width="300" height="670" as="geometry" />
+        </mxCell>
+
+        <!-- ===== AKTOR ===== -->
+        <mxCell id="APP" value="Pelamar&lt;br&gt;(CV PDF/DOCX)" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#F1F5F9;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="60" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="HM" value="Hiring Manager&lt;br&gt;(Deskripsi Lowongan)" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#F1F5F9;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="490" y="60" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="REC" value="Perekrut&lt;br&gt;(Human-in-the-Loop)" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#F1F5F9;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="1060" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LAPISAN 1: DATA ===== -->
+        <mxCell id="EXT" value="Ekstraksi &amp;amp; Validasi Teks&lt;br&gt;(PyMuPDF/DOCX, In-Memory)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="190" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ANO" value="Anonimisasi PII&lt;br&gt;(Regex + spaCy NER)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#DBEAFE;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="290" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="DB" value="PostgreSQL 16&lt;br&gt;(Data, Vektor, Audit Log)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="390" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LAPISAN 2: MODELING ===== -->
+        <mxCell id="EMB" value="Embedding Semantik&lt;br&gt;(SBERT MiniLM, 384-d)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="560" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="MOD" value="Klasifikasi &amp;amp; Pemeringkatan&lt;br&gt;(LinearSVC, Fallback TF-IDF)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="660" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="XAI" value="Explainability&lt;br&gt;(Matched/Missing Skills, SHAP)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#DCFCE7;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="760" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LAPISAN 3: SERVING ===== -->
+        <mxCell id="UI" value="Aplikasi Web HITL&lt;br&gt;(Streamlit + FastAPI, Docker)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FEF3C7;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="350" y="930" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LAPISAN 4: MLOPS & MONITORING ===== -->
+        <mxCell id="GRAF" value="Grafana&lt;br&gt;(Dasbor Operasional &amp;amp; MLOps)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="55" y="545" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="PROM" value="Prometheus&lt;br&gt;(Latensi, Error, Drift, CPU/RAM)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="55" y="655" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="MLOPS" value="MLOps, Drift &amp;amp; Uji Beban&lt;br&gt;(MLflow, Evidently, Grafana k6, CI)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fillColor=#EDE9FE;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="55" y="765" width="210" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LAPISAN 5: GOVERNANCE, SECURITY & ETHICS ===== -->
+        <mxCell id="SECD" value="Keamanan Data&lt;br&gt;(TLS, pgcrypto, RBAC DB)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="710" y="395" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GOV" value="Tata Kelola AI &amp;amp; UU PDP&lt;br&gt;(Fairness U1–U3, Model Card, Risk Register)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fillColor=#FFE4E6;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="710" y="655" width="240" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="SECA" value="Keamanan Akses&lt;br&gt;(Caddy HTTPS, API Key, JWT/RBAC)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=12;fillColor=#FFFFFF;strokeColor=#64748B;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="710" y="930" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ALUR DATA UTAMA (garis solid) ===== -->
+        <mxCell id="e1" value="unggah CV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="APP" target="EXT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="lowongan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.875;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="HM" target="EXT">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="teks valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="EXT" target="ANO">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="CV teranonimkan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ANO" target="DB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="teks bersih" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="DB" target="EMB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="vektor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="EMB" target="MOD">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="kategori &amp;amp; skor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="MOD" target="XAI">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="rekomendasi &amp;amp; alasan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="XAI" target="UI">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="tinjau kandidat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="UI" target="REC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="keputusan + alasan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="REC" target="DB">
+          <mxGeometry x="0.75" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="15" y="1090" />
+              <mxPoint x="15" y="425" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ===== PEMANTAUAN & KONTROL (garis putus-putus) ===== -->
+        <mxCell id="c1" value="metrik" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="PROM" target="GRAF">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="drift skor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="PROM" target="MOD">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="latensi &amp;amp; error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="MLOPS" target="UI">
+          <mxGeometry x="0.6" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="160" y="960" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c7" value="k6 / PSI" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="MLOPS" target="PROM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="RBAC data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="SECD" target="DB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="audit fairness" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="GOV" target="MOD">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="akses &amp;amp; enkripsi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="SECA" target="UI">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LEGENDA ===== -->
+        <mxCell id="LEG" value="Keterangan" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="150" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="LEG1" value="" style="endArrow=block;endFill=1;html=1;strokeColor=#334155;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="55" y="188" as="sourcePoint" />
+            <mxPoint x="105" y="188" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LEG1T" value="Aliran data utama" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="115" y="176" width="160" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="LEG2" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=6 4;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="55" y="218" as="sourcePoint" />
+            <mxPoint x="105" y="218" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LEG2T" value="Pemantauan / kontrol" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="115" y="206" width="160" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

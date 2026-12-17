@@ -1,0 +1,65 @@
+{
+  "dataset_source": "dataset/archive/data/*/*.pdf (full PDF + PyMuPDF + spaCy en_core_web_sm NER)",
+  "total_pdfs_scanned": 2484,
+  "valid_pdfs_extracted": 2483,
+  "rejected_short_pdfs": 1,
+  "failed_extract_pdfs": 0,
+  "final_dedup_valid_cvs": 2481,
+  "train_size": 1984,
+  "test_size": 497,
+  "num_categories": 24,
+  "timing": {
+    "pymupdf_total_sec": 42.71,
+    "pymupdf_avg_ms_per_pdf": 17.2,
+    "spacy_anonymize_total_sec": 208.83,
+    "sbert_embed_total_sec": 771.84
+  },
+  "pii_residual_leak_counts": {
+    "emails": 0,
+    "phones": 0,
+    "urls": 0,
+    "pronouns": 0,
+    "honorifics": 0,
+    "religions": 0,
+    "marital_status": 0,
+    "dob": 0
+  },
+  "classification": {
+    "S1_tfidf_baseline": {
+      "macro_f1": 0.6281,
+      "accuracy": 0.674
+    },
+    "S2_sbert_logreg": {
+      "macro_f1": 0.6477,
+      "accuracy": 0.67
+    },
+    "S5_sbert_linearsvc": {
+      "macro_f1": 0.6381,
+      "accuracy": 0.668
+    },
+    "S7a_merge_finance_accountant": {
+      "num_categories": 23,
+      "macro_f1": 0.642,
+      "accuracy": 0.6861
+    },
+    "S7b_merge_overlapping_clusters": {
+      "num_categories": 19,
+      "macro_f1": 0.6451,
+      "accuracy": 0.6901
+    }
+  },
+  "ranking": {
+    "S3_tfidf_cos": {
+      "ndcg@10": 0.6023,
+      "precision@10": 0.58
+    },
+    "S4a_sbert_cos": {
+      "ndcg@10": 0.6375,
+      "precision@10": 0.62
+    },
+    "S4b_sbert_combined": {
+      "ndcg@10": 0.5965,
+      "precision@10": 0.56
+    }
+  }
+}
