@@ -221,8 +221,14 @@ DEFAULT_STAGING_USERS = [
 
 
 def init_db(seed_defaults: bool = True) -> None:
-    """Create tables if missing and optionally seed default staging RBAC users."""
+    """Enable pgcrypto on Postgres, create tables if missing, and seed default RBAC users."""
     engine = get_engine()
+    if engine.dialect.name == "postgresql":
+        try:
+            with engine.begin() as conn:
+                conn.execute(text("CREATE EXTENSION IF NOT EXISTS pgcrypto"))
+        except Exception as exc:
+            logger.warning("Could not ensure pgcrypto extension automatically: %s", exc)
     Base.metadata.create_all(bind=engine)
     if not seed_defaults:
         return

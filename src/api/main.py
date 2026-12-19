@@ -72,6 +72,18 @@ app = FastAPI(
 app.include_router(router)
 
 
+@app.get("/")
+def root_status() -> dict[str, str]:
+    """Root probe endpoint for cloud container platforms (e.g. Hugging Face Spaces)."""
+    return {
+        "service": "cv-match-sbert-api",
+        "version": "1.1.0",
+        "status": "running",
+        "health": "/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 def health_check() -> dict[str, object]:
     db_ok = False

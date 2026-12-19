@@ -22,8 +22,18 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
-API_URL = os.getenv("API_URL", "http://cv-api:8080").rstrip("/")
-API_KEY = os.getenv("API_KEY", "cvrank-staging-apikey-9f4e2a7c8b1d3e5f6a0c2d4e6f8a1b3c")
+def _get_secret(key: str, default: str) -> str:
+    """Read from Streamlit Cloud secrets first, then environment variables."""
+    try:
+        if key in st.secrets:
+            return str(st.secrets[key])
+    except Exception:
+        pass
+    return os.getenv(key, default)
+
+
+API_URL = _get_secret("API_URL", "http://cv-api:8080").rstrip("/")
+API_KEY = _get_secret("API_KEY", "cvrank-staging-apikey-9f4e2a7c8b1d3e5f6a0c2d4e6f8a1b3c")
 
 st.set_page_config(
     page_title="CV-Match SBERT — Staging HITL",
@@ -148,13 +158,16 @@ st.markdown(
 with st.sidebar:
     st.header("Akses & RBAC")
     try:
-        health = requests.get(f"{API_URL}/health", timeout=5).json()
+        health = requests.get(f"{API_URL}/health", timeout=20).json()
         st.caption(
             f"API: `{health.get('status')}` | Model: `{health.get('model_version')}`"
             + (" *(Fallback TF-IDF)*" if health.get("using_fallback") else "")
         )
     except Exception:
-        st.error("API tidak dapat dijangkau.")
+        st.error(
+            "API tidak dapat dijangkau. Jika backend di Hugging Face Spaces baru bangun (cold start), "
+            "tunggu ~15 detik lalu muat ulang halaman."
+        )
 
     if not st.session_state["token"]:
         with st.form("login_form"):
@@ -167,7 +180,7 @@ with st.sidebar:
                         f"{API_URL}/auth/login",
                         headers=api_headers(),
                         json={"username": username, "password": password},
-                        timeout=10,
+                        timeout=25,
                     )
                     if resp.status_code == 200:
                         data = resp.json()

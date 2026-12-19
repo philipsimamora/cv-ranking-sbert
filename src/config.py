@@ -71,7 +71,12 @@ class Settings:
 
     def get_database_url(self, role: str = "app") -> str:
         if self.database_url_override:
-            return self.database_url_override
+            url = self.database_url_override.strip()
+            if url.startswith("postgres://"):
+                url = "postgresql+psycopg2://" + url[len("postgres://") :]
+            elif url.startswith("postgresql://"):
+                url = "postgresql+psycopg2://" + url[len("postgresql://") :]
+            return url
         user = self.db_app_user if role == "app" else self.db_auditor_user
         password = self.db_app_password if role == "app" else self.db_auditor_password
         return (

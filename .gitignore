@@ -68,6 +68,7 @@ monitoring/reports/*.json
 ~$*.xlsx
 ~$*.pptx
 .github/modernize/
+.hf_space_build/
 .vscode/
 .idea/
 .DS_Store
