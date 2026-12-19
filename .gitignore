@@ -41,11 +41,14 @@ data/processed/*
 
 # ==============================================================================
 # 4. MLflow Tracking, Trained Model Binaries & Local Databases
-#    Catatan: models/*.json dan models/*.png (ringkasan evaluasi) tetap di-push
+#    Catatan: models/*.json, models/*.png, dan 2 model serving (.joblib) tetap di-push
+#    agar Streamlit Community Cloud langsung memuat model hasil training
 # ==============================================================================
 mlruns/
 mlartifacts/
 models/*.joblib
+!models/sbert_improved.joblib
+!models/tfidf_baseline.joblib
 models/*.pkl
 *.sqlite
 *.sqlite3

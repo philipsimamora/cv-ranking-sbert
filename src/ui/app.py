@@ -13,7 +13,10 @@ Includes full interactive analytics dashboards:
 from __future__ import annotations
 
 import os
+import sys
+import tempfile
 import time
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -22,7 +25,13 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
-def _get_secret(key: str, default: str) -> str:
+# Ensure repository root is importable when running `streamlit run src/ui/app.py` on Streamlit Cloud
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+
+def _get_secret(key: str, default: str = "") -> str:
     """Read from Streamlit Cloud secrets first, then environment variables."""
     try:
         if key in st.secrets:
@@ -32,8 +41,39 @@ def _get_secret(key: str, default: str) -> str:
     return os.getenv(key, default)
 
 
-API_URL = _get_secret("API_URL", "http://cv-api:8080").rstrip("/")
+API_URL = _get_secret("API_URL", "").strip().rstrip("/")
 API_KEY = _get_secret("API_KEY", "cvrank-staging-apikey-9f4e2a7c8b1d3e5f6a0c2d4e6f8a1b3c")
+STANDALONE_MODE = (not API_URL) or (API_URL.lower() == "local")
+
+
+@st.cache_resource(show_spinner="Memuat model Sentence-BERT & inisialisasi basis data...")
+def _get_standalone_client():
+    """Boot the FastAPI backend in-process for 100% free Streamlit Community Cloud hosting."""
+    for secret_key in ("DATABASE_URL", "API_KEY", "JWT_SECRET", "PGCRYPTO_KEY"):
+        val = _get_secret(secret_key, "")
+        if val:
+            os.environ[secret_key] = val
+
+    if not os.environ.get("DATABASE_URL"):
+        sqlite_path = Path(tempfile.gettempdir()) / "cv_ranking_demo.sqlite"
+        os.environ["DATABASE_URL"] = f"sqlite:///{sqlite_path.as_posix()}"
+
+    os.environ.setdefault("AUTO_SEED_DEMO", "true")
+
+    from fastapi.testclient import TestClient
+    from src.api.main import app as fastapi_app
+
+    client = TestClient(fastapi_app)
+    client.__enter__()
+    return client
+
+
+def api_request(method: str, path: str, **kwargs):
+    """Unified HTTP dispatcher supporting both Docker remote cv-api and Streamlit Cloud standalone mode."""
+    if STANDALONE_MODE:
+        kwargs.pop("timeout", None)
+        return _get_standalone_client().request(method, path, **kwargs)
+    return requests.request(method, f"{API_URL}{path}", **kwargs)
 
 st.set_page_config(
     page_title="CV-Match SBERT — Staging HITL",
@@ -158,16 +198,16 @@ st.markdown(
 with st.sidebar:
     st.header("Akses & RBAC")
     try:
-        health = requests.get(f"{API_URL}/health", timeout=20).json()
+        health = api_request("GET", "/health", timeout=20).json()
+        mode_lbl = "Standalone Cloud" if STANDALONE_MODE else "Staging API"
+        db_lbl = "PostgreSQL" if _get_secret("DATABASE_URL", "").startswith("postgres") else ("SQLite Demo" if STANDALONE_MODE else "PostgreSQL")
         st.caption(
+            f"Mode: `{mode_lbl}` (`{db_lbl}`)  \n"
             f"API: `{health.get('status')}` | Model: `{health.get('model_version')}`"
             + (" *(Fallback TF-IDF)*" if health.get("using_fallback") else "")
         )
-    except Exception:
-        st.error(
-            "API tidak dapat dijangkau. Jika backend di Hugging Face Spaces baru bangun (cold start), "
-            "tunggu ~15 detik lalu muat ulang halaman."
-        )
+    except Exception as exc:
+        st.error(f"API tidak dapat dijangkau: {exc}")
 
     if not st.session_state["token"]:
         with st.form("login_form"):
@@ -176,8 +216,9 @@ with st.sidebar:
             submitted = st.form_submit_button("Masuk", use_container_width=True)
             if submitted:
                 try:
-                    resp = requests.post(
-                        f"{API_URL}/auth/login",
+                    resp = api_request(
+                        "POST",
+                        "/auth/login",
                         headers=api_headers(),
                         json={"username": username, "password": password},
                         timeout=25,
@@ -216,7 +257,7 @@ role = st.session_state["role"]
 
 
 def fetch_jobs() -> list[dict[str, Any]]:
-    resp = requests.get(f"{API_URL}/jobs", headers=api_headers(token), timeout=10)
+    resp = api_request("GET", "/jobs", headers=api_headers(token), timeout=10)
     return resp.json() if resp.status_code == 200 else []
 
 
@@ -271,8 +312,9 @@ if "jobs" in tab_map:
             )
             if st.form_submit_button("Simpan Lowongan"):
                 skills_list = [s.strip() for s in j_skills.split(",") if s.strip()]
-                resp = requests.post(
-                    f"{API_URL}/jobs",
+                resp = api_request(
+                    "POST",
+                    "/jobs",
                     headers=api_headers(token),
                     json={
                         "title": j_title,
@@ -315,8 +357,9 @@ if "rank" in tab_map:
                         for uf in uploaded_files
                     ]
                     with st.spinner("Mengekstrak teks, menganonimkan PII, dan menghitung peringkat SBERT..."):
-                        resp = requests.post(
-                            f"{API_URL}/resumes/rank",
+                        resp = api_request(
+                            "POST",
+                            "/resumes/rank",
                             headers=api_headers(token),
                             data={"job_id": str(selected_job["id"])},
                             files=files_payload,
@@ -334,8 +377,9 @@ if "rank" in tab_map:
                     else:
                         st.error(f"Gagal memproses CV: {resp.text}")
 
-            rank_resp = requests.get(
-                f"{API_URL}/rankings/{selected_job['id']}",
+            rank_resp = api_request(
+                "GET",
+                f"/rankings/{selected_job['id']}",
                 headers=api_headers(token),
                 timeout=15,
             )
@@ -523,8 +567,9 @@ if "rank" in tab_map:
                     if rid not in st.session_state["review_start_ts"]:
                         st.session_state["review_start_ts"][rid] = time.time()
 
-                    exp_resp = requests.get(
-                        f"{API_URL}/rankings/{selected_job['id']}/candidate/{cand['resume_id']}/explain",
+                    exp_resp = api_request(
+                        "GET",
+                        f"/rankings/{selected_job['id']}/candidate/{cand['resume_id']}/explain",
                         headers=api_headers(token),
                         timeout=20,
                     )
@@ -642,8 +687,9 @@ if "rank" in tab_map:
                                 max(0.5, time.time() - st.session_state["review_start_ts"].get(rid, time.time())),
                                 2,
                             )
-                            d_resp = requests.post(
-                                f"{API_URL}/decisions",
+                            d_resp = api_request(
+                                "POST",
+                                "/decisions",
                                 headers=api_headers(token),
                                 json={
                                     "ranking_id": rid,
@@ -674,8 +720,9 @@ if "sample" in tab_map:
             sel_s = st.selectbox("Pilih Lowongan", list(job_options.keys()), key="sample_job_sel")
             s_job = job_options[sel_s]
             if st.button("Ambil Sampel Acak"):
-                s_resp = requests.get(
-                    f"{API_URL}/rankings/{s_job['id']}/sample?sample_size=5",
+                s_resp = api_request(
+                    "GET",
+                    f"/rankings/{s_job['id']}/sample?sample_size=5",
                     headers=api_headers(token),
                     timeout=10,
                 )
@@ -705,8 +752,9 @@ if "sample" in tab_map:
                                     f"sample_{item['ranking_id']}", time.time()
                                 )
                                 rev_sec = round(max(0.5, time.time() - start_t), 2)
-                                r_dec = requests.post(
-                                    f"{API_URL}/decisions",
+                                r_dec = api_request(
+                                    "POST",
+                                    "/decisions",
                                     headers=api_headers(token),
                                     json={
                                         "ranking_id": item["ranking_id"],
@@ -726,7 +774,7 @@ if "sample" in tab_map:
 if "eval" in tab_map:
     with tab_map["eval"]:
         st.subheader("Analitik Model, Perbandingan S1–S7 & Audit Fairness Kontrafaktual")
-        ev_resp = requests.get(f"{API_URL}/admin/evaluation", headers=api_headers(token), timeout=20)
+        ev_resp = api_request("GET", "/admin/evaluation", headers=api_headers(token), timeout=20)
         if ev_resp.status_code == 200:
             ev_payload = ev_resp.json()
             m1, m2, m3 = st.columns(3)
@@ -942,21 +990,21 @@ if "dsr" in tab_map:
         c_acc, c_del, c_purge = st.columns(3)
         with c_acc:
             if st.button("Akses Data Subjek (GET)", disabled=not cand_code):
-                r = requests.get(f"{API_URL}/subjects/{cand_code}", headers=api_headers(token), timeout=10)
+                r = api_request("GET", f"/subjects/{cand_code}", headers=api_headers(token), timeout=10)
                 if r.status_code == 200:
                     st.json(r.json())
                 else:
                     st.error(r.text)
         with c_del:
             if st.button("Hapus Data Subjek (DELETE)", disabled=not cand_code):
-                r = requests.delete(f"{API_URL}/subjects/{cand_code}", headers=api_headers(token), timeout=10)
+                r = api_request("DELETE", f"/subjects/{cand_code}", headers=api_headers(token), timeout=10)
                 if r.status_code == 200:
                     st.success(f"Data kandidat `{cand_code}` berhasil dihapus.")
                 else:
                     st.error(r.text)
         with c_purge:
             if st.button("Jalankan Purge Retensi Kedaluwarsa"):
-                r = requests.post(f"{API_URL}/admin/purge-expired", headers=api_headers(token), timeout=10)
+                r = api_request("POST", "/admin/purge-expired", headers=api_headers(token), timeout=10)
                 if r.status_code == 200:
                     st.success(f"Jumlah CV kedaluwarsa dihapus: {r.json()['purged_resumes']}")
                 else:
